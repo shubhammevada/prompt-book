@@ -24,6 +24,12 @@ document.addEventListener('DOMContentLoaded', () => {
         personal: { label: 'Personal Growth', emoji: '🧠' },
         tech: { label: 'Tech & Coding', emoji: '💻' },
         food: { label: 'Food & Recipes', emoji: '🍳' },
+        marketing: { label: 'Marketing', emoji: '📣' },
+        seo: { label: 'SEO', emoji: '🔎' },
+        ads: { label: 'Ads & Paid', emoji: '📊' },
+        influencer: { label: 'Influencer', emoji: '⭐' },
+        sales: { label: 'Sales & CRM', emoji: '🤝' },
+        productivity: { label: 'Productivity', emoji: '⚡' },
     };
 
     // Thumbnail images (for categories that have them)
