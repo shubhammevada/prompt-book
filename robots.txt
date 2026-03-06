@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://prompt-book-one.vercel.app/sitemap.xml
+
+# Crawl-delay (optional, be nice to bots)
+Crawl-delay: 1

@@ -187,12 +187,22 @@ select {
 }
 
 .tnav {
-  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
   border-radius: 8px;
-  font-size: .85rem;
+  font-size: .83rem;
   font-weight: 500;
   color: var(--text2);
-  transition: var(--tr)
+  transition: var(--tr);
+  white-space: nowrap;
+}
+
+.tnav-icon {
+  font-size: .9rem;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 .tnav:hover,
