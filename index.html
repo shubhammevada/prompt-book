@@ -4,280 +4,312 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PromptBook – Your AI Prompt Library</title>
+    <title>PromptBook – Free AI Prompt Library</title>
     <meta name="description"
-        content="PromptBook is the ultimate AI prompt library for everyday users. Browse 200+ ready-to-use prompts for ChatGPT, Gemini, Grok, and Claude — organized by category, built on the PARTS framework. Just copy and paste!" />
+        content="Browse 90+ free, ready-to-use AI prompts for ChatGPT, Gemini, Grok and Claude. Just copy and paste — no signup needed." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
 
-    <!-- ===== NAVBAR ===== -->
-    <nav class="navbar" id="navbar">
-        <div class="nav-inner">
-            <a href="#" class="logo">
-                <span class="logo-icon">📚</span>
-                <span class="logo-text">Prompt<span class="accent">Book</span></span>
+    <!-- ── TOPBAR ── -->
+    <header class="topbar" id="topbar">
+        <div class="topbar-inner">
+            <a class="logo" href="#">
+                <span class="logo-mark">📚</span>
+                <span class="logo-name">PromptBook</span>
             </a>
-            <div class="nav-links">
-                <a href="#prompts" class="nav-link">Browse</a>
-                <a href="#parts" class="nav-link">PARTS Guide</a>
-                <a href="#models" class="nav-link">AI Models</a>
-            </div>
-            <div class="nav-cta">
-                <span class="prompt-count-badge" id="navBadge">200+ Prompts</span>
-            </div>
-        </div>
-    </nav>
 
-    <!-- ===== HERO ===== -->
-    <section class="hero" id="hero">
-        <div class="hero-bg-glow glow-1"></div>
-        <div class="hero-bg-glow glow-2"></div>
-        <div class="hero-bg-glow glow-3"></div>
-        <div class="hero-content">
-            <div class="hero-badge">🚀 The #1 Prompt Library for Everyone</div>
-            <h1 class="hero-title">Stop Struggling with<br /><span class="gradient-text">AI Prompts</span></h1>
-            <p class="hero-subtitle">
-                Browse 200+ expert-crafted prompts for ChatGPT, Gemini, Grok & Claude.<br />
-                Just <strong>find your category</strong>, <strong>click Copy</strong>, and <strong>paste into any
-                    AI</strong>. Done. ✅
-            </p>
-            <div class="hero-actions">
-                <a href="#prompts" class="btn btn-primary" id="heroBrowse">Browse Prompts →</a>
-                <a href="#parts" class="btn btn-ghost" id="heroLearn">Learn PARTS Framework</a>
+            <div class="topbar-search">
+                <span class="ts-icon">🔍</span>
+                <input id="searchInput" type="text" placeholder="Search prompts…" autocomplete="off" />
+                <button class="ts-clear" id="searchClear">✕</button>
             </div>
-            <div class="hero-stats">
-                <div class="stat"><strong>200+</strong><span>Prompts</span></div>
-                <div class="stat-divider"></div>
-                <div class="stat"><strong>12</strong><span>Categories</span></div>
-                <div class="stat-divider"></div>
-                <div class="stat"><strong>4</strong><span>AI Models</span></div>
-                <div class="stat-divider"></div>
-                <div class="stat"><strong>Free</strong><span>Forever</span></div>
+
+            <nav class="topbar-nav">
+                <a href="#" class="tnav active" data-section="browse">Browse</a>
+                <a href="#" class="tnav" data-section="models">AI Models</a>
+                <a href="#" class="tnav" data-section="parts">PARTS Guide</a>
+            </nav>
+
+            <div class="topbar-right">
+                <span class="count-badge" id="totalBadge">90 Free Prompts</span>
             </div>
         </div>
-        <div class="hero-visual">
-            <div class="floating-card card-a">
-                <span class="fc-icon">✍️</span>
-                <span class="fc-text">Write a professional email</span>
-                <span class="fc-tag">Work</span>
+    </header>
+
+    <!-- ── HERO BANNER ── -->
+    <section class="hero-banner" id="browse">
+        <div class="hb-content">
+            <h1>The Free AI Prompt Library</h1>
+            <p>Ready-to-use prompts for ChatGPT, Gemini, Grok &amp; Claude.<br />Find your category → Copy → Paste.
+                Done.</p>
+            <div class="hb-models">
+                <span class="hb-model chatgpt">ChatGPT</span>
+                <span class="hb-model gemini">Gemini</span>
+                <span class="hb-model grok">Grok</span>
+                <span class="hb-model claude">Claude</span>
             </div>
-            <div class="floating-card card-b">
-                <span class="fc-icon">📈</span>
-                <span class="fc-text">Analyze my business idea</span>
-                <span class="fc-tag">Business</span>
-            </div>
-            <div class="floating-card card-c">
-                <span class="fc-icon">🍳</span>
-                <span class="fc-text">Create a weekly meal plan</span>
-                <span class="fc-tag">Lifestyle</span>
-            </div>
+        </div>
+        <div class="hb-stats">
+            <div class="hb-stat"><strong id="statTotal">90</strong><span>Prompts</span></div>
+            <div class="hb-stat"><strong>12</strong><span>Categories</span></div>
+            <div class="hb-stat"><strong>4</strong><span>AI Models</span></div>
+            <div class="hb-stat"><strong>Free</strong><span>Always</span></div>
         </div>
     </section>
 
-    <!-- ===== PARTS FRAMEWORK ===== -->
-    <section class="parts-section" id="parts">
-        <div class="container">
-            <div class="section-header">
-                <div class="section-badge">📐 The Science Behind Great Prompts</div>
-                <h2 class="section-title">The <span class="gradient-text">PARTS</span> Framework</h2>
-                <p class="section-sub">Every prompt in our library is built using the PARTS framework — the proven
-                    method for getting the best results from any AI.</p>
-            </div>
-            <div class="parts-grid">
-                <div class="part-card" data-part="P">
-                    <div class="part-letter">P</div>
-                    <h3 class="part-name">Purpose</h3>
-                    <p class="part-desc">What is the <em>goal</em> of the prompt? Define the exact outcome you want.</p>
-                    <div class="part-example">Example: <em>"Help me write a resignation letter"</em></div>
-                </div>
-                <div class="part-card" data-part="A">
-                    <div class="part-letter">A</div>
-                    <h3 class="part-name">Action</h3>
-                    <p class="part-desc">The specific <em>task</em> for the AI. Use clear action verbs like Write, List,
-                        Summarize, Analyze.</p>
-                    <div class="part-example">Example: <em>"Write a 3-paragraph letter"</em></div>
-                </div>
-                <div class="part-card" data-part="R">
-                    <div class="part-letter">R</div>
-                    <h3 class="part-name">Result</h3>
-                    <p class="part-desc">Define the desired <em>format or structure</em> of the output.</p>
-                    <div class="part-example">Example: <em>"Return it as a formal business letter"</em></div>
-                </div>
-                <div class="part-card" data-part="T">
-                    <div class="part-letter">T</div>
-                    <h3 class="part-name">Target</h3>
-                    <p class="part-desc">Who is the <em>audience</em>? Tailor language and tone for a specific reader.
-                    </p>
-                    <div class="part-example">Example: <em>"For my manager at a corporate company"</em></div>
-                </div>
-                <div class="part-card" data-part="S">
-                    <div class="part-letter">S</div>
-                    <h3 class="part-name">Style</h3>
-                    <p class="part-desc">The <em>tone and voice</em> — professional, friendly, casual, academic,
-                        creative, etc.</p>
-                    <div class="part-example">Example: <em>"Tone: professional but warm"</em></div>
-                </div>
-            </div>
-            <div class="parts-demo">
-                <div class="parts-demo-label">🎯 A Complete PARTS Prompt Example</div>
-                <div class="parts-demo-box">
-                    <span class="pd-p"><span class="pd-tag">P</span> I need to write a resignation letter.</span>
-                    <span class="pd-a"><span class="pd-tag">A</span> Write a 3-paragraph resignation letter.</span>
-                    <span class="pd-r"><span class="pd-tag">R</span> Format it as a formal business letter.</span>
-                    <span class="pd-t"><span class="pd-tag">T</span> My audience is my corporate manager.</span>
-                    <span class="pd-s"><span class="pd-tag">S</span> Tone: professional, grateful, and concise.</span>
-                </div>
-            </div>
-        </div>
-    </section>
+    <!-- ── MAIN LAYOUT ── -->
+    <div class="main-layout">
 
-    <!-- ===== AI MODELS SECTION ===== -->
-    <section class="models-section" id="models">
-        <div class="container">
-            <div class="section-header">
-                <div class="section-badge">🤖 Works With Every Major AI</div>
-                <h2 class="section-title">Prompts for <span class="gradient-text">Any AI Model</span></h2>
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sb-section">
+                <div class="sb-label">Categories</div>
+                <button class="sb-btn active" data-cat="all" id="sbAll">
+                    <span class="sb-icon">🌟</span> All Prompts
+                    <span class="sb-count" id="sc-all"></span>
+                </button>
+                <button class="sb-btn" data-cat="work" id="sbWork">
+                    <span class="sb-icon">💼</span> Work &amp; Career
+                    <span class="sb-count" id="sc-work"></span>
+                </button>
+                <button class="sb-btn" data-cat="writing" id="sbWriting">
+                    <span class="sb-icon">✍️</span> Writing
+                    <span class="sb-count" id="sc-writing"></span>
+                </button>
+                <button class="sb-btn" data-cat="business" id="sbBusiness">
+                    <span class="sb-icon">📈</span> Business
+                    <span class="sb-count" id="sc-business"></span>
+                </button>
+                <button class="sb-btn" data-cat="education" id="sbEducation">
+                    <span class="sb-icon">🎓</span> Education
+                    <span class="sb-count" id="sc-education"></span>
+                </button>
+                <button class="sb-btn" data-cat="health" id="sbHealth">
+                    <span class="sb-icon">❤️</span> Health &amp; Wellness
+                    <span class="sb-count" id="sc-health"></span>
+                </button>
+                <button class="sb-btn" data-cat="finance" id="sbFinance">
+                    <span class="sb-icon">💰</span> Finance
+                    <span class="sb-count" id="sc-finance"></span>
+                </button>
+                <button class="sb-btn" data-cat="travel" id="sbTravel">
+                    <span class="sb-icon">✈️</span> Travel
+                    <span class="sb-count" id="sc-travel"></span>
+                </button>
+                <button class="sb-btn" data-cat="creative" id="sbCreative">
+                    <span class="sb-icon">🎨</span> Creative
+                    <span class="sb-count" id="sc-creative"></span>
+                </button>
+                <button class="sb-btn" data-cat="social" id="sbSocial">
+                    <span class="sb-icon">📱</span> Social Media
+                    <span class="sb-count" id="sc-social"></span>
+                </button>
+                <button class="sb-btn" data-cat="personal" id="sbPersonal">
+                    <span class="sb-icon">🧠</span> Personal Growth
+                    <span class="sb-count" id="sc-personal"></span>
+                </button>
+                <button class="sb-btn" data-cat="tech" id="sbTech">
+                    <span class="sb-icon">💻</span> Tech &amp; Coding
+                    <span class="sb-count" id="sc-tech"></span>
+                </button>
+                <button class="sb-btn" data-cat="food" id="sbFood">
+                    <span class="sb-icon">🍳</span> Food &amp; Recipes
+                    <span class="sb-count" id="sc-food"></span>
+                </button>
             </div>
-            <div class="models-grid">
-                <div class="model-card" data-model="chatgpt">
-                    <div class="model-logo chatgpt-logo">
-                        <svg viewBox="0 0 41 41" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32">
-                            <path
-                                d="M37.532 16.87a9.963 9.963 0 0 0-.856-8.184 10.078 10.078 0 0 0-10.855-4.835 9.964 9.964 0 0 0-6.205-2.699 10.079 10.079 0 0 0-9.612 6.977 9.967 9.967 0 0 0-6.664 4.834 10.08 10.08 0 0 0 1.24 11.817 9.965 9.965 0 0 0 .856 8.185 10.079 10.079 0 0 0 10.855 4.835 9.965 9.965 0 0 0 6.205 2.699 10.079 10.079 0 0 0 9.617-6.981 9.967 9.967 0 0 0 6.663-4.834 10.079 10.079 0 0 0-1.244-11.813zM22.498 37.886a7.474 7.474 0 0 1-4.799-1.735c.061-.033.168-.091.237-.134l7.964-4.6a1.294 1.294 0 0 0 .655-1.134V19.054l3.366 1.944a.12.12 0 0 1 .066.092v9.299a7.505 7.505 0 0 1-7.49 7.496zM6.392 31.006a7.471 7.471 0 0 1-.894-5.023c.06.036.162.099.237.141l7.964 4.6a1.297 1.297 0 0 0 1.308 0l9.724-5.614v3.888a.12.12 0 0 1-.048.103l-8.051 4.648a7.504 7.504 0 0 1-10.24-2.743zM4.297 13.62A7.469 7.469 0 0 1 8.2 10.333c0 .068-.004.19-.004.274v9.201a1.294 1.294 0 0 0 .654 1.132l9.723 5.614-3.366 1.944a.12.12 0 0 1-.114.012L7.044 23.86a7.504 7.504 0 0 1-2.747-10.24zm27.658 6.437l-9.724-5.615 3.367-1.943a.121.121 0 0 1 .114-.012l8.048 4.648a7.498 7.498 0 0 1-1.158 13.528v-9.476a1.293 1.293 0 0 0-.647-1.13zm3.35-5.043c-.059-.037-.162-.099-.236-.141l-7.965-4.6a1.298 1.298 0 0 0-1.308 0l-9.723 5.614v-3.888a.12.12 0 0 1 .048-.103l8.051-4.645a7.497 7.497 0 0 1 11.133 7.763zm-21.063 6.929l-3.367-1.944a.12.12 0 0 1-.065-.092v-9.299a7.497 7.497 0 0 1 12.293-5.756 6.94 6.94 0 0 0-.236.134l-7.965 4.6a1.294 1.294 0 0 0-.654 1.132l-.006 11.225zm1.829-3.943l4.33-2.501 4.332 2.5v4.999l-4.331 2.5-4.331-2.5V18z"
-                                fill="currentColor" />
-                        </svg>
-                    </div>
-                    <h3 class="model-name">ChatGPT</h3>
-                    <p class="model-desc">OpenAI's flagship AI. Best for writing, coding, and analysis.</p>
-                    <div class="model-link"><a href="https://chat.openai.com" target="_blank" rel="noopener">Open
-                            ChatGPT ↗</a></div>
+
+            <div class="sb-section">
+                <div class="sb-label">AI Model</div>
+                <button class="sb-btn sb-model active" data-model="all" id="smAll">All Models</button>
+                <button class="sb-btn sb-model" data-model="chatgpt" id="smChatgpt">
+                    <span class="model-dot chatgpt-dot"></span> ChatGPT
+                </button>
+                <button class="sb-btn sb-model" data-model="gemini" id="smGemini">
+                    <span class="model-dot gemini-dot"></span> Gemini
+                </button>
+                <button class="sb-btn sb-model" data-model="grok" id="smGrok">
+                    <span class="model-dot grok-dot"></span> Grok
+                </button>
+                <button class="sb-btn sb-model" data-model="claude" id="smClaude">
+                    <span class="model-dot claude-dot"></span> Claude
+                </button>
+            </div>
+
+            <div class="sb-section">
+                <div class="sb-label">Difficulty</div>
+                <button class="sb-btn sb-diff active" data-diff="all" id="sdAll">All Levels</button>
+                <button class="sb-btn sb-diff" data-diff="beginner" id="sdBeginner">🟢 Beginner</button>
+                <button class="sb-btn sb-diff" data-diff="intermediate" id="sdInterm">🟡 Intermediate</button>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA -->
+        <div class="content-area">
+
+            <!-- Toolbar -->
+            <div class="content-toolbar">
+                <div class="ct-left">
+                    <span class="ct-title" id="ctTitle">All Prompts</span>
+                    <span class="ct-count" id="ctCount"></span>
                 </div>
-                <div class="model-card" data-model="gemini">
-                    <div class="model-logo gemini-logo">✦</div>
-                    <h3 class="model-name">Gemini</h3>
-                    <p class="model-desc">Google's AI. Great for research, summarization & Google Workspace.</p>
-                    <div class="model-link"><a href="https://gemini.google.com" target="_blank" rel="noopener">Open
-                            Gemini ↗</a></div>
-                </div>
-                <div class="model-card" data-model="grok">
-                    <div class="model-logo grok-logo">𝕏</div>
-                    <h3 class="model-name">Grok</h3>
-                    <p class="model-desc">xAI's model. Excels at real-time info, humor, and social media.</p>
-                    <div class="model-link"><a href="https://x.com/i/grok" target="_blank" rel="noopener">Open Grok
-                            ↗</a></div>
-                </div>
-                <div class="model-card" data-model="claude">
-                    <div class="model-logo claude-logo">◆</div>
-                    <h3 class="model-name">Claude</h3>
-                    <p class="model-desc">Anthropic's AI. Outstanding for long documents and nuanced writing.</p>
-                    <div class="model-link"><a href="https://claude.ai" target="_blank" rel="noopener">Open Claude ↗</a>
+                <div class="ct-right">
+                    <select class="sort-select" id="sortSelect">
+                        <option value="default">Sort: Default</option>
+                        <option value="az">Sort: A–Z</option>
+                        <option value="za">Sort: Z–A</option>
+                        <option value="beginner">Show Beginner First</option>
+                    </select>
+                    <div class="view-toggle">
+                        <button class="vt-btn active" id="vtGrid" title="Grid view">⊞</button>
+                        <button class="vt-btn" id="vtList" title="List view">☰</button>
                     </div>
                 </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ===== PROMPT BROWSER ===== -->
-    <section class="prompts-section" id="prompts">
-        <div class="container">
-            <div class="section-header">
-                <div class="section-badge">📋 Ready-to-Use Prompt Library</div>
-                <h2 class="section-title">Browse & Copy <span class="gradient-text">Prompts</span></h2>
-                <p class="section-sub">Find your category, click the copy button, and paste into any AI chatbot. It's
-                    that simple!</p>
-            </div>
-
-            <!-- Search Bar -->
-            <div class="search-wrap">
-                <div class="search-box">
-                    <span class="search-icon">🔍</span>
-                    <input type="text" id="searchInput" placeholder="Search prompts (e.g. email, resume, recipe...)"
-                        autocomplete="off" />
-                    <button class="search-clear" id="searchClear" title="Clear search">✕</button>
-                </div>
-                <div class="results-count" id="resultsCount"></div>
-            </div>
-
-            <!-- Category Filters -->
-            <div class="category-filter" id="categoryFilter">
-                <button class="cat-btn active" data-cat="all" id="catAll">🌟 All</button>
-                <button class="cat-btn" data-cat="work" id="catWork">💼 Work & Career</button>
-                <button class="cat-btn" data-cat="writing" id="catWriting">✍️ Writing</button>
-                <button class="cat-btn" data-cat="business" id="catBusiness">📈 Business</button>
-                <button class="cat-btn" data-cat="education" id="catEducation">🎓 Education</button>
-                <button class="cat-btn" data-cat="health" id="catHealth">❤️ Health & Wellness</button>
-                <button class="cat-btn" data-cat="finance" id="catFinance">💰 Finance</button>
-                <button class="cat-btn" data-cat="travel" id="catTravel">✈️ Travel</button>
-                <button class="cat-btn" data-cat="creative" id="catCreative">🎨 Creative</button>
-                <button class="cat-btn" data-cat="social" id="catSocial">📱 Social Media</button>
-                <button class="cat-btn" data-cat="personal" id="catPersonal">🧠 Personal Growth</button>
-                <button class="cat-btn" data-cat="tech" id="catTech">💻 Tech & Coding</button>
-                <button class="cat-btn" data-cat="food" id="catFood">🍳 Food & Recipes</button>
-            </div>
-
-            <!-- Model Filter -->
-            <div class="model-filter">
-                <span class="filter-label">Works best with:</span>
-                <button class="model-btn active" data-filter-model="all" id="mfAll">All AI</button>
-                <button class="model-btn" data-filter-model="chatgpt" id="mfChatgpt">ChatGPT</button>
-                <button class="model-btn" data-filter-model="gemini" id="mfGemini">Gemini</button>
-                <button class="model-btn" data-filter-model="grok" id="mfGrok">Grok</button>
-                <button class="model-btn" data-filter-model="claude" id="mfClaude">Claude</button>
             </div>
 
             <!-- Prompt Grid -->
-            <div class="prompt-grid" id="promptGrid">
-                <!-- Dynamically generated by JS -->
+            <div class="prompt-grid" id="promptGrid"></div>
+
+            <!-- Empty state -->
+            <div class="empty-state" id="emptyState">
+                <div class="es-icon">🔍</div>
+                <h3>No prompts found</h3>
+                <p>Try a different keyword or select another category.</p>
+                <button class="btn-reset" id="resetFilters">Clear Filters</button>
             </div>
 
-            <div class="empty-state" id="emptyState" style="display:none;">
-                <div class="empty-icon">🔍</div>
-                <h3>No prompts found</h3>
-                <p>Try a different search term or category.</p>
+        </div>
+    </div>
+
+    <!-- ── AI MODELS SECTION ── -->
+    <section class="models-section" id="models">
+        <div class="ms-inner">
+            <h2>Works With Every Major AI</h2>
+            <p class="ms-sub">All prompts are tested to work great with these AI assistants. Click to open the AI and
+                paste your copied prompt.</p>
+            <div class="models-grid">
+                <a class="model-card" href="https://chat.openai.com" target="_blank" rel="noopener">
+                    <div class="mc-icon chatgpt-icon">
+                        <svg viewBox="0 0 41 41" width="28" height="28" fill="white">
+                            <path
+                                d="M37.532 16.87a9.963 9.963 0 0 0-.856-8.184 10.078 10.078 0 0 0-10.855-4.835 9.964 9.964 0 0 0-6.205-2.699 10.079 10.079 0 0 0-9.612 6.977 9.967 9.967 0 0 0-6.664 4.834 10.08 10.08 0 0 0 1.24 11.817 9.965 9.965 0 0 0 .856 8.185 10.079 10.079 0 0 0 10.855 4.835 9.965 9.965 0 0 0 6.205 2.699 10.079 10.079 0 0 0 9.617-6.981 9.967 9.967 0 0 0 6.663-4.834 10.079 10.079 0 0 0-1.244-11.813zM22.498 37.886a7.474 7.474 0 0 1-4.799-1.735c.061-.033.168-.091.237-.134l7.964-4.6a1.294 1.294 0 0 0 .655-1.134V19.054l3.366 1.944a.12.12 0 0 1 .066.092v9.299a7.505 7.505 0 0 1-7.49 7.496zM6.392 31.006a7.471 7.471 0 0 1-.894-5.023c.06.036.162.099.237.141l7.964 4.6a1.297 1.297 0 0 0 1.308 0l9.724-5.614v3.888a.12.12 0 0 1-.048.103l-8.051 4.648a7.504 7.504 0 0 1-10.24-2.743zM4.297 13.62A7.469 7.469 0 0 1 8.2 10.333c0 .068-.004.19-.004.274v9.201a1.294 1.294 0 0 0 .654 1.132l9.723 5.614-3.366 1.944a.12.12 0 0 1-.114.012L7.044 23.86a7.504 7.504 0 0 1-2.747-10.24zm27.658 6.437l-9.724-5.615 3.367-1.943a.121.121 0 0 1 .114-.012l8.048 4.648a7.498 7.498 0 0 1-1.158 13.528v-9.476a1.293 1.293 0 0 0-.647-1.13zm3.35-5.043c-.059-.037-.162-.099-.236-.141l-7.965-4.6a1.298 1.298 0 0 0-1.308 0l-9.723 5.614v-3.888a.12.12 0 0 1 .048-.103l8.051-4.645a7.497 7.497 0 0 1 11.133 7.763zm-21.063 6.929l-3.367-1.944a.12.12 0 0 1-.065-.092v-9.299a7.497 7.497 0 0 1 12.293-5.756 6.94 6.94 0 0 0-.236.134l-7.965 4.6a1.294 1.294 0 0 0-.654 1.132l-.006 11.225zm1.829-3.943l4.33-2.501 4.332 2.5v4.999l-4.331 2.5-4.331-2.5V18z" />
+                        </svg>
+                    </div>
+                    <div class="mc-info">
+                        <strong>ChatGPT</strong>
+                        <span>chat.openai.com ↗</span>
+                    </div>
+                </a>
+                <a class="model-card" href="https://gemini.google.com" target="_blank" rel="noopener">
+                    <div class="mc-icon gemini-icon">✦</div>
+                    <div class="mc-info">
+                        <strong>Gemini</strong>
+                        <span>gemini.google.com ↗</span>
+                    </div>
+                </a>
+                <a class="model-card" href="https://x.com/i/grok" target="_blank" rel="noopener">
+                    <div class="mc-icon grok-icon">𝕏</div>
+                    <div class="mc-info">
+                        <strong>Grok</strong>
+                        <span>x.com/i/grok ↗</span>
+                    </div>
+                </a>
+                <a class="model-card" href="https://claude.ai" target="_blank" rel="noopener">
+                    <div class="mc-icon claude-icon">◆</div>
+                    <div class="mc-info">
+                        <strong>Claude</strong>
+                        <span>claude.ai ↗</span>
+                    </div>
+                </a>
             </div>
         </div>
     </section>
 
-    <!-- Toast notification -->
-    <div class="toast" id="toast">
-        <span class="toast-icon">✅</span>
-        <span class="toast-msg">Prompt copied to clipboard!</span>
-    </div>
-
-    <!-- Prompt detail modal -->
-    <div class="modal-overlay" id="modalOverlay">
-        <div class="modal" id="promptModal">
-            <button class="modal-close" id="modalClose">✕</button>
-            <div class="modal-tag" id="modalTag"></div>
-            <h2 class="modal-title" id="modalTitle"></h2>
-            <div class="modal-parts" id="modalParts"></div>
-            <div class="modal-prompt-text" id="modalPromptText"></div>
-            <div class="modal-meta" id="modalMeta"></div>
-            <div class="modal-actions">
-                <button class="btn btn-primary btn-full" id="modalCopyBtn">📋 Copy Prompt</button>
+    <!-- ── PARTS SECTION ── -->
+    <section class="parts-section" id="parts">
+        <div class="ps-inner">
+            <div class="ps-header">
+                <h2>The PARTS Framework</h2>
+                <p>Every prompt in PromptBook is built using this 5-part formula that gets you the best results from any
+                    AI.</p>
+            </div>
+            <div class="parts-row">
+                <div class="part-item p-color"><span class="pi-letter">P</span><strong>Purpose</strong>
+                    <p>What's the goal?</p>
+                </div>
+                <div class="part-arrow">→</div>
+                <div class="part-item a-color"><span class="pi-letter">A</span><strong>Action</strong>
+                    <p>What should the AI do?</p>
+                </div>
+                <div class="part-arrow">→</div>
+                <div class="part-item r-color"><span class="pi-letter">R</span><strong>Result</strong>
+                    <p>What format do you need?</p>
+                </div>
+                <div class="part-arrow">→</div>
+                <div class="part-item t-color"><span class="pi-letter">T</span><strong>Target</strong>
+                    <p>Who is this for?</p>
+                </div>
+                <div class="part-arrow">→</div>
+                <div class="part-item s-color"><span class="pi-letter">S</span><strong>Style</strong>
+                    <p>What tone or voice?</p>
+                </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- ===== FOOTER ===== -->
+    <!-- ── FOOTER ── -->
     <footer class="footer">
         <div class="footer-inner">
-            <div class="footer-brand">
-                <span class="logo-icon">📚</span>
-                <span class="logo-text">Prompt<span class="accent">Book</span></span>
-            </div>
-            <p class="footer-tagline">Making AI accessible for everyone, one prompt at a time.</p>
-            <p class="footer-copy">Built with ❤️ by <strong>sdm Apps</strong> using the PARTS framework · Free forever
-            </p>
+            <span class="logo-mark">📚</span>
+            <span class="footer-brand">PromptBook</span>
+            <span class="footer-sep">·</span>
+            <span class="footer-copy">Built with ❤️ by <strong>sdm Apps</strong> using the PARTS framework · Free
+                forever</span>
         </div>
     </footer>
+
+    <!-- ── PROMPT DETAIL DRAWER ── -->
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <div class="drawer-tags" id="drawerTags"></div>
+            <button class="drawer-close" id="drawerClose">✕</button>
+        </div>
+        <h2 class="drawer-title" id="drawerTitle"></h2>
+
+        <div class="drawer-howto">
+            <div class="howto-step"><span>1</span> Read the prompt below</div>
+            <div class="howto-step"><span>2</span> Fill in the <strong>[brackets]</strong> with your details</div>
+            <div class="howto-step"><span>3</span> Click Copy &amp; paste into any AI</div>
+        </div>
+
+        <div class="drawer-parts-mini" id="drawerParts"></div>
+
+        <div class="drawer-prompt-label">📋 Full Prompt (copy this)</div>
+        <div class="drawer-prompt-box" id="drawerPromptBox"></div>
+
+        <div class="drawer-actions">
+            <button class="btn-copy-main" id="drawerCopyBtn">📋 Copy Prompt</button>
+            <div class="paste-links">
+                Paste into →
+                <a href="https://chat.openai.com" target="_blank" rel="noopener">ChatGPT</a>
+                <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a>
+                <a href="https://x.com/i/grok" target="_blank" rel="noopener">Grok</a>
+                <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── COPY TOAST ── -->
+    <div class="toast" id="toast">✅ Copied to clipboard!</div>
+
+    <!-- Mobile sidebar toggle -->
+    <button class="mob-sidebar-btn" id="mobSidebarBtn">☰ Filter</button>
 
     <script src="prompts.js"></script>
     <script src="prompts-extra.js"></script>

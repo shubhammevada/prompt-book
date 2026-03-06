@@ -1,251 +1,371 @@
-// PromptBook – App Logic
-
+// PromptBook – Marketplace App Logic
 document.addEventListener('DOMContentLoaded', () => {
-    const data = window.PROMPTS;
+    const data = window.PROMPTS || [];
 
-    // State
+    // ── State ──
     let activeCat = 'all';
     let activeModel = 'all';
-    let searchQuery = '';
+    let activeDiff = 'all';
+    let searchQ = '';
+    let sortMode = 'default';
+    let isListView = false;
 
-    // ─── DOM refs ───
+    // ── Category metadata ──
+    const CAT = {
+        work: { label: 'Work & Career', emoji: '💼' },
+        writing: { label: 'Writing', emoji: '✍️' },
+        business: { label: 'Business', emoji: '📈' },
+        education: { label: 'Education', emoji: '🎓' },
+        health: { label: 'Health & Wellness', emoji: '❤️' },
+        finance: { label: 'Finance', emoji: '💰' },
+        travel: { label: 'Travel', emoji: '✈️' },
+        creative: { label: 'Creative', emoji: '🎨' },
+        social: { label: 'Social Media', emoji: '📱' },
+        personal: { label: 'Personal Growth', emoji: '🧠' },
+        tech: { label: 'Tech & Coding', emoji: '💻' },
+        food: { label: 'Food & Recipes', emoji: '🍳' },
+    };
+
+    // Thumbnail images (for categories that have them)
+    const THUMB_IMG = {
+        work: 'thumbs/work.png',
+        creative: 'thumbs/creative.png',
+        business: 'thumbs/business.png',
+        health: 'thumbs/health.png',
+        finance: 'thumbs/finance.png',
+        travel: 'thumbs/travel.png',
+    };
+
+    const MODEL_COLOR = { chatgpt: '#10b981', gemini: '#4285f4', grok: '#e2e8f0', claude: '#d97706' };
+    const PARTS_LABEL = { P: 'Purpose', A: 'Action', R: 'Result', T: 'Target', S: 'Style' };
+    const PARTS_COLOR = { P: 'rgba(124,58,237,.35)', A: 'rgba(6,182,212,.25)', R: 'rgba(16,185,129,.25)', T: 'rgba(245,158,11,.25)', S: 'rgba(236,72,153,.25)' };
+    const PARTS_TEXT = { P: '#a78bfa', A: '#67e8f9', R: '#6ee7b7', T: '#fcd34d', S: '#f9a8d4' };
+
+    // ── DOM refs ──
     const grid = document.getElementById('promptGrid');
     const emptyState = document.getElementById('emptyState');
     const searchInput = document.getElementById('searchInput');
     const searchClear = document.getElementById('searchClear');
-    const resultCount = document.getElementById('resultsCount');
+    const ctCount = document.getElementById('ctCount');
+    const ctTitle = document.getElementById('ctTitle');
+    const sortSelect = document.getElementById('sortSelect');
+    const vtGrid = document.getElementById('vtGrid');
+    const vtList = document.getElementById('vtList');
     const toast = document.getElementById('toast');
-    const overlay = document.getElementById('modalOverlay');
-    const modalClose = document.getElementById('modalClose');
-    const modalCopyBtn = document.getElementById('modalCopyBtn');
-    const navbar = document.getElementById('navbar');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const drawer = document.getElementById('drawer');
+    const drawerClose = document.getElementById('drawerClose');
+    const drawerCopyBtn = document.getElementById('drawerCopyBtn');
+    const resetFilters = document.getElementById('resetFilters');
+    const mobSidebarBtn = document.getElementById('mobSidebarBtn');
+    const sidebar = document.getElementById('sidebar');
+    const topbar = document.getElementById('topbar');
 
-    // Tag labels & model labels
-    const catLabels = {
-        work: 'Work & Career', writing: 'Writing', business: 'Business', education: 'Education',
-        health: 'Health & Wellness', finance: 'Finance', travel: 'Travel', creative: 'Creative',
-        social: 'Social Media', personal: 'Personal Growth', tech: 'Tech & Coding', food: 'Food & Recipes'
-    };
-    const modelColors = {
-        chatgpt: '#10b981', gemini: '#4285f4', grok: '#e7e7e7', claude: '#d97706'
-    };
-    const difficultyLabel = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
-    const partLabels = { P: 'Purpose', A: 'Action', R: 'Result', T: 'Target', S: 'Style' };
-    const partColors = {
-        P: 'rgba(124,58,237,0.3)', A: 'rgba(6,182,212,0.25)',
-        R: 'rgba(16,185,129,0.25)', T: 'rgba(245,158,11,0.25)', S: 'rgba(236,72,153,0.25)'
-    };
-    const partTextColors = {
-        P: '#a78bfa', A: '#67e8f9', R: '#6ee7b7', T: '#fcd34d', S: '#f9a8d4'
-    };
-
-    // ─── NAVBAR scroll ───
-    window.addEventListener('scroll', () => {
-        navbar.classList.toggle('scrolled', window.scrollY > 60);
-    });
-
-    // ─── FILTER LOGIC ───
-    function filter() {
-        const q = searchQuery.toLowerCase();
-        return data.filter(p => {
-            const catMatch = activeCat === 'all' || p.cat === activeCat;
-            const modelMatch = activeModel === 'all' || p.model.includes(activeModel);
-            const textMatch = !q || p.title.toLowerCase().includes(q) ||
-                p.text.toLowerCase().includes(q) ||
-                catLabels[p.cat].toLowerCase().includes(q);
-            return catMatch && modelMatch && textMatch;
+    // ── Populate sidebar counts ──
+    function updateSidebarCounts(filtered) {
+        const all = filter({ cat: 'all', model: activeModel, diff: activeDiff, q: searchQ });
+        document.getElementById('sc-all').textContent = all.length;
+        Object.keys(CAT).forEach(c => {
+            const el = document.getElementById(`sc-${c}`);
+            if (el) el.textContent = filter({ cat: c, model: activeModel, diff: activeDiff, q: searchQ }).length;
         });
     }
 
-    // ─── RENDER ───
-    function render() {
-        const filtered = filter();
-        grid.innerHTML = '';
+    // ── Filter ──
+    function filter({ cat, model, diff, q } = {}) {
+        const _c = cat ?? activeCat;
+        const _m = model ?? activeModel;
+        const _d = diff ?? activeDiff;
+        const _q = (q ?? searchQ).toLowerCase();
+        return data.filter(p => {
+            const catOk = _c === 'all' || p.cat === _c;
+            const modOk = _m === 'all' || p.model.includes(_m);
+            const difOk = _d === 'all' || p.difficulty === _d;
+            const qOk = !_q || p.title.toLowerCase().includes(_q)
+                || (CAT[p.cat]?.label || '').toLowerCase().includes(_q)
+                || p.text.toLowerCase().includes(_q);
+            return catOk && modOk && difOk && qOk;
+        });
+    }
 
-        if (filtered.length === 0) {
+    function sorted(arr) {
+        const a = [...arr];
+        if (sortMode === 'az') a.sort((x, y) => x.title.localeCompare(y.title));
+        if (sortMode === 'za') a.sort((x, y) => y.title.localeCompare(x.title));
+        if (sortMode === 'beginner') a.sort((x, y) => {
+            const o = { beginner: 0, intermediate: 1, advanced: 2 };
+            return o[x.difficulty] - o[y.difficulty];
+        });
+        return a;
+    }
+
+    // ── Render grid ──
+    function render() {
+        const results = sorted(filter());
+        updateSidebarCounts(results);
+
+        const catLabel = activeCat === 'all' ? 'All Prompts' : (CAT[activeCat]?.label || activeCat);
+        ctTitle.textContent = catLabel;
+        ctCount.textContent = `${results.length} prompt${results.length !== 1 ? 's' : ''}`;
+        document.getElementById('statTotal').textContent = data.length;
+        document.getElementById('totalBadge').textContent = `${data.length} Free Prompts`;
+
+        grid.innerHTML = '';
+        if (results.length === 0) {
             emptyState.style.display = 'block';
-            resultCount.textContent = '';
             return;
         }
         emptyState.style.display = 'none';
-        resultCount.textContent = `Showing ${filtered.length} prompt${filtered.length !== 1 ? 's' : ''}`;
 
-        filtered.forEach(p => {
-            const card = document.createElement('div');
-            card.className = 'prompt-card';
-            card.dataset.id = p.id;
-
-            const modelTagsHTML = p.model.map(m =>
-                `<span class="card-model-tag" style="border-color:${modelColors[m]}22;color:${modelColors[m]}">${m.charAt(0).toUpperCase() + m.slice(1)}</span>`
-            ).join('');
-
-            card.innerHTML = `
-        <div class="card-header">
-          <div class="card-tags">
-            <span class="card-cat-tag cat-${p.cat}">${catLabels[p.cat]}</span>
-            ${modelTagsHTML}
-          </div>
-          <span class="card-difficulty difficulty-${p.difficulty}">${difficultyLabel[p.difficulty]}</span>
-        </div>
-        <h3 class="card-title">${p.title}</h3>
-        <p class="card-preview">${p.text.replace(/\n/g, ' ').substring(0, 160)}…</p>
-        <div class="card-footer">
-          <span class="card-meta">PARTS framework ✓</span>
-          <button class="copy-btn" data-id="${p.id}" id="copyBtn${p.id}">📋 Copy Prompt</button>
-        </div>
-      `;
-
-            card.addEventListener('click', e => {
-                if (!e.target.closest('.copy-btn')) openModal(p);
-            });
-
-            card.querySelector('.copy-btn').addEventListener('click', e => {
-                e.stopPropagation();
-                copyPrompt(p, card.querySelector('.copy-btn'));
-            });
-
-            grid.appendChild(card);
-        });
+        results.forEach(p => grid.appendChild(buildCard(p)));
     }
 
-    // ─── COPY ───
-    function copyPrompt(p, btn) {
-        const fullText = buildFullPromptText(p);
-        navigator.clipboard.writeText(fullText).then(() => {
-            if (btn) {
+    function buildCard(p) {
+        const card = document.createElement('div');
+        card.className = 'prompt-card';
+        card.dataset.id = p.id;
+
+        // Thumbnail
+        const thumb = document.createElement('div');
+        thumb.className = 'card-thumb thumb-bg-' + p.cat;
+        if (THUMB_IMG[p.cat]) {
+            const img = document.createElement('img');
+            img.src = THUMB_IMG[p.cat];
+            img.alt = CAT[p.cat]?.label || p.cat;
+            img.loading = 'lazy';
+            img.onerror = () => { img.remove(); thumb.innerHTML = `<div class="card-thumb-emoji">${CAT[p.cat]?.emoji || '📋'}</div>`; };
+            thumb.appendChild(img);
+        } else {
+            thumb.innerHTML = `<div class="card-thumb-emoji">${CAT[p.cat]?.emoji || '📋'}</div>`;
+        }
+
+        // Model dots
+        const dotsHTML = p.model.map(m =>
+            `<span class="cm-dot" style="background:${MODEL_COLOR[m]}" title="${m}"></span>`
+        ).join('');
+
+        // Card body
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        body.innerHTML = `
+      <div class="card-meta-row">
+        <span class="card-cat cat-${p.cat}">${CAT[p.cat]?.label || p.cat}</span>
+        <span class="card-diff diff-${p.difficulty}">${p.difficulty}</span>
+      </div>
+      <div class="card-title">${p.title}</div>
+      <div class="card-preview">${p.text.replace(/\n/g, ' ').substring(0, 120)}…</div>
+      <div class="card-footer">
+        <div class="card-models">${dotsHTML}</div>
+        <button class="card-copy-btn" data-id="${p.id}" id="ccb-${p.id}">📋 Copy</button>
+      </div>`;
+
+        card.appendChild(thumb);
+        card.appendChild(body);
+
+        // Events
+        card.addEventListener('click', e => {
+            if (!e.target.closest('.card-copy-btn')) openDrawer(p);
+        });
+        body.querySelector('.card-copy-btn').addEventListener('click', e => {
+            e.stopPropagation();
+            const btn = e.currentTarget;
+            copyText(p.text, () => {
                 btn.textContent = '✅ Copied!';
                 btn.classList.add('copied');
-                setTimeout(() => {
-                    btn.textContent = '📋 Copy Prompt';
-                    btn.classList.remove('copied');
-                }, 2200);
-            }
-            showToast();
-        }).catch(() => {
-            // Fallback
-            const el = document.createElement('textarea');
-            el.value = fullText;
-            document.body.appendChild(el);
-            el.select();
-            document.execCommand('copy');
-            document.body.removeChild(el);
-            showToast();
+                setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('copied'); }, 2500);
+            });
         });
+
+        return card;
     }
 
-    function buildFullPromptText(p) {
-        return p.text;
-    }
-
-    function showToast() {
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 2500);
-    }
-
-    // ─── MODAL ───
+    // ── Drawer ──
     let currentPrompt = null;
-
-    function openModal(p) {
+    function openDrawer(p) {
         currentPrompt = p;
-        document.getElementById('modalTitle').textContent = p.title;
 
         // Tags
-        const modelTagsHTML = p.model.map(m =>
-            `<span class="card-model-tag" style="border-color:${modelColors[m]}44;color:${modelColors[m]};background:${modelColors[m]}15;">${m.charAt(0).toUpperCase() + m.slice(1)}</span>`
+        const modTagsHTML = p.model.map(m =>
+            `<span style="font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px;background:${MODEL_COLOR[m]}22;color:${MODEL_COLOR[m]};border:1px solid ${MODEL_COLOR[m]}44">${m}</span>`
         ).join('');
-        document.getElementById('modalTag').innerHTML =
-            `<span class="card-cat-tag cat-${p.cat}">${catLabels[p.cat]}</span>${modelTagsHTML}
-       <span class="card-difficulty difficulty-${p.difficulty}">${difficultyLabel[p.difficulty]}</span>`;
+        document.getElementById('drawerTags').innerHTML =
+            `<span class="card-cat cat-${p.cat}">${CAT[p.cat]?.label}</span>
+       ${modTagsHTML}
+       <span class="card-diff diff-${p.difficulty}">${p.difficulty}</span>`;
 
-        // PARTS breakdown
-        let partsHTML = '<h4>📐 PARTS Framework Breakdown</h4>';
-        for (const [key, val] of Object.entries(p.parts)) {
+        document.getElementById('drawerTitle').textContent = p.title;
+
+        // PARTS
+        let partsHTML = '<h4>📐 PARTS Breakdown</h4>';
+        for (const [k, v] of Object.entries(p.parts)) {
             partsHTML += `
-        <div class="parts-row">
-          <span class="pr-tag" style="background:${partColors[key]};color:${partTextColors[key]}">${key}</span>
-          <span class="pr-text"><span class="pr-label">${partLabels[key]}:</span> ${val}</span>
+        <div class="dpm-row">
+          <span class="dpm-tag" style="background:${PARTS_COLOR[k]};color:${PARTS_TEXT[k]}">${k}</span>
+          <span><span class="dpm-label">${PARTS_LABEL[k]}:</span> <span class="dpm-val">${v}</span></span>
         </div>`;
         }
-        document.getElementById('modalParts').innerHTML = partsHTML;
+        document.getElementById('drawerParts').innerHTML = partsHTML;
+        document.getElementById('drawerPromptBox').textContent = p.text;
 
-        // Prompt text
-        document.getElementById('modalPromptText').textContent = p.text;
+        drawerCopyBtn.textContent = '📋 Copy Prompt';
+        drawerCopyBtn.classList.remove('copied');
 
-        // Meta
-        document.getElementById('modalMeta').innerHTML =
-            `<span class="meta-chip">📂 ${catLabels[p.cat]}</span>
-       <span class="meta-chip">🎯 ${difficultyLabel[p.difficulty]}</span>
-       <span class="meta-chip">✅ PARTS Certified</span>`;
-
-        overlay.classList.add('open');
+        drawerOverlay.classList.add('open');
+        drawer.classList.add('open');
         document.body.style.overflow = 'hidden';
     }
 
-    function closeModal() {
-        overlay.classList.remove('open');
+    function closeDrawer() {
+        drawerOverlay.classList.remove('open');
+        drawer.classList.remove('open');
         document.body.style.overflow = '';
         currentPrompt = null;
     }
 
-    modalClose.addEventListener('click', closeModal);
-    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    drawerClose.addEventListener('click', closeDrawer);
+    drawerOverlay.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 
-    modalCopyBtn.addEventListener('click', () => {
-        if (currentPrompt) {
-            copyPrompt(currentPrompt, null);
-            modalCopyBtn.textContent = '✅ Copied to Clipboard!';
-            setTimeout(() => { modalCopyBtn.textContent = '📋 Copy Prompt'; }, 2500);
+    drawerCopyBtn.addEventListener('click', () => {
+        if (!currentPrompt) return;
+        copyText(currentPrompt.text, () => {
+            drawerCopyBtn.textContent = '✅ Copied!';
+            drawerCopyBtn.classList.add('copied');
+            setTimeout(() => {
+                drawerCopyBtn.textContent = '📋 Copy Prompt';
+                drawerCopyBtn.classList.remove('copied');
+            }, 2500);
+        });
+    });
+
+    // ── Copy helper ──
+    function copyText(text, cb) {
+        const fn = () => { showToast(); if (cb) cb(); };
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(fn).catch(() => fallbackCopy(text, fn));
+        } else {
+            fallbackCopy(text, fn);
         }
-    });
+    }
+    function fallbackCopy(text, cb) {
+        const el = document.createElement('textarea');
+        el.value = text;
+        el.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+        document.body.appendChild(el);
+        el.select();
+        try { document.execCommand('copy'); } catch (e) { }
+        document.body.removeChild(el);
+        if (cb) cb();
+    }
 
-    // ─── SEARCH ───
-    searchInput.addEventListener('input', () => {
-        searchQuery = searchInput.value.trim();
-        searchClear.classList.toggle('visible', searchQuery.length > 0);
-        render();
-    });
+    // ── Toast ──
+    let toastTimer;
+    function showToast() {
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
 
-    searchClear.addEventListener('click', () => {
-        searchInput.value = '';
-        searchQuery = '';
-        searchClear.classList.remove('visible');
-        searchInput.focus();
-        render();
-    });
-
-    // ─── CATEGORY FILTER ───
-    document.getElementById('categoryFilter').addEventListener('click', e => {
-        const btn = e.target.closest('.cat-btn');
-        if (!btn) return;
-        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeCat = btn.dataset.cat;
-        render();
-    });
-
-    // ─── MODEL FILTER ───
-    document.querySelectorAll('.model-btn').forEach(btn => {
+    // ── Sidebar category buttons ──
+    document.querySelectorAll('.sb-btn[data-cat]').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.model-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.sb-btn[data-cat]').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            activeModel = btn.dataset.filterModel;
+            activeCat = btn.dataset.cat;
+            render();
+            if (window.innerWidth <= 768) sidebar.classList.remove('mob-open');
+        });
+    });
+
+    // ── Model filter ──
+    document.querySelectorAll('.sb-btn[data-model]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.sb-btn[data-model]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeModel = btn.dataset.model;
             render();
         });
     });
 
-    // ─── SMOOTH SCROLL for nav links ───
-    document.querySelectorAll('a[href^="#"]').forEach(link => {
-        link.addEventListener('click', e => {
-            const target = document.querySelector(link.getAttribute('href'));
-            if (target) {
-                e.preventDefault();
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
+    // ── Difficulty filter ──
+    document.querySelectorAll('.sb-btn[data-diff]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.sb-btn[data-diff]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeDiff = btn.dataset.diff;
+            render();
         });
     });
 
-    // ─── INIT ───
+    // ── Search ──
+    searchInput.addEventListener('input', () => {
+        searchQ = searchInput.value.trim();
+        searchClear.classList.toggle('show', searchQ.length > 0);
+        render();
+    });
+    searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        searchQ = '';
+        searchClear.classList.remove('show');
+        searchInput.focus();
+        render();
+    });
+
+    // ── Sort ──
+    sortSelect.addEventListener('change', () => {
+        sortMode = sortSelect.value;
+        render();
+    });
+
+    // ── View toggle ──
+    vtGrid.addEventListener('click', () => {
+        isListView = false;
+        grid.classList.remove('list-view');
+        vtGrid.classList.add('active');
+        vtList.classList.remove('active');
+    });
+    vtList.addEventListener('click', () => {
+        isListView = true;
+        grid.classList.add('list-view');
+        vtList.classList.add('active');
+        vtGrid.classList.remove('active');
+    });
+
+    // ── Reset filters ──
+    resetFilters.addEventListener('click', () => {
+        activeCat = 'all'; activeModel = 'all'; activeDiff = 'all'; searchQ = '';
+        sortMode = 'default'; sortSelect.value = 'default';
+        searchInput.value = ''; searchClear.classList.remove('show');
+        document.querySelectorAll('.sb-btn[data-cat]').forEach((b, i) => b.classList.toggle('active', i === 0));
+        document.querySelectorAll('.sb-btn[data-model]').forEach((b, i) => b.classList.toggle('active', i === 0));
+        document.querySelectorAll('.sb-btn[data-diff]').forEach((b, i) => b.classList.toggle('active', i === 0));
+        render();
+    });
+
+    // ── Navbar section switching ──
+    document.querySelectorAll('.tnav').forEach(a => {
+        a.addEventListener('click', e => {
+            e.preventDefault();
+            document.querySelectorAll('.tnav').forEach(x => x.classList.remove('active'));
+            a.classList.add('active');
+            const sec = document.getElementById(a.dataset.section);
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+
+    // Navbar scroll style
+    window.addEventListener('scroll', () => {
+        topbar.style.boxShadow = window.scrollY > 10 ? '0 2px 20px rgba(0,0,0,.5)' : '';
+    });
+
+    // ── Mobile sidebar toggle ──
+    mobSidebarBtn.addEventListener('click', () => sidebar.classList.toggle('mob-open'));
+    document.addEventListener('click', e => {
+        if (!sidebar.contains(e.target) && !mobSidebarBtn.contains(e.target)) {
+            sidebar.classList.remove('mob-open');
+        }
+    });
+
+    // ── Init ──
     render();
-    document.getElementById('navBadge').textContent = `${data.length}+ Prompts`;
 });
