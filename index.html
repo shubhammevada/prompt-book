@@ -32,6 +32,7 @@
 
             <nav class="topbar-nav">
                 <a href="#" class="tnav active" data-section="browse">Browse</a>
+                <a href="#" class="tnav" data-section="generator">✨ Generator</a>
                 <a href="#" class="tnav" data-section="models">AI Models</a>
                 <a href="#" class="tnav" data-section="parts">PARTS Guide</a>
             </nav>
@@ -46,8 +47,8 @@
     <section class="hero-banner" id="browse">
         <div class="hb-content">
             <h1>The Free AI Prompt Library</h1>
-            <p>Ready-to-use prompts for ChatGPT, Gemini, Grok &amp; Claude.<br />Find your category → Copy → Paste.
-                Done.</p>
+            <p>Ready-to-use prompts for ChatGPT, Gemini, Grok &amp; Claude.<br />Browse curated prompts or generate
+                infinite custom ones instantly.</p>
             <div class="hb-models">
                 <span class="hb-model chatgpt">ChatGPT</span>
                 <span class="hb-model gemini">Gemini</span>
@@ -56,9 +57,9 @@
             </div>
         </div>
         <div class="hb-stats">
-            <div class="hb-stat"><strong id="statTotal">90</strong><span>Prompts</span></div>
-            <div class="hb-stat"><strong>12</strong><span>Categories</span></div>
-            <div class="hb-stat"><strong>4</strong><span>AI Models</span></div>
+            <div class="hb-stat"><strong id="statTotal">1090</strong><span>Curated</span></div>
+            <div class="hb-stat"><strong>13M+</strong><span>Generated</span></div>
+            <div class="hb-stat"><strong>18</strong><span>Categories</span></div>
             <div class="hb-stat"><strong>Free</strong><span>Always</span></div>
         </div>
     </section>
@@ -148,6 +149,32 @@
                 </button>
             </div>
 
+            <!-- GENERATOR SECTION in sidebar -->
+            <div class="sb-section" id="genSidebarSection" style="display:none">
+                <div class="sb-label">Generate by Industry</div>
+                <select class="gen-select" id="genIndustry">
+                    <option value="">All Industries</option>
+                </select>
+                <div class="sb-label" style="margin-top:12px">Role</div>
+                <select class="gen-select" id="genRole">
+                    <option value="">Any Role</option>
+                </select>
+                <div class="sb-label" style="margin-top:12px">Goal</div>
+                <select class="gen-select" id="genGoal">
+                    <option value="">Any Goal</option>
+                </select>
+                <div class="sb-label" style="margin-top:12px">Channel</div>
+                <select class="gen-select" id="genChannel">
+                    <option value="">Any Channel</option>
+                </select>
+                <div class="sb-label" style="margin-top:12px">Audience</div>
+                <select class="gen-select" id="genPersona">
+                    <option value="">Any Audience</option>
+                </select>
+                <button class="gen-btn" id="genRunBtn">✨ Generate Prompts</button>
+                <p class="gen-hint" id="genHint"></p>
+            </div>
+
             <div class="sb-section">
                 <div class="sb-label">AI Model</div>
                 <button class="sb-btn sb-model active" data-model="all" id="smAll">All Models</button>
@@ -193,6 +220,21 @@
                         <button class="vt-btn active" id="vtGrid" title="Grid view">⊞</button>
                         <button class="vt-btn" id="vtList" title="List view">☰</button>
                     </div>
+                </div>
+            </div>
+
+            <!-- Generator Panel (shown only in Generator tab) -->
+            <div class="gen-panel" id="genPanel" style="display:none">
+                <div class="gen-hero">
+                    <div class="gen-hero-icon">✨</div>
+                    <h2>Infinite Prompt Generator</h2>
+                    <p>Choose your filters and generate fresh, unique AI prompts instantly.<br />
+                        <strong id="genCombCount"></strong> unique combinations available.
+                    </p>
+                </div>
+                <div class="gen-grid" id="genGrid"></div>
+                <div class="gen-load-more" id="genLoadMore" style="display:none">
+                    <button class="gen-more-btn" id="genMoreBtn">🔄 Generate More Prompts</button>
                 </div>
             </div>
 
@@ -338,6 +380,7 @@
     <script src="prompts.js"></script>
     <script src="prompts-extra.js"></script>
     <script src="prompts-hubspot.js"></script>
+    <script src="generator.js"></script>
     <script src="app.js"></script>
 </body>
 

@@ -348,14 +348,137 @@ document.addEventListener('DOMContentLoaded', () => {
         render();
     });
 
+
+    // ── Generator Tab ──
+    const GEN = window.PROMPT_GENERATOR;
+    const genPanel = document.getElementById('genPanel');
+    const genGrid = document.getElementById('genGrid');
+    const genLoadMore = document.getElementById('genLoadMore');
+    const genMoreBtn = document.getElementById('genMoreBtn');
+    const genRunBtn = document.getElementById('genRunBtn');
+    const genHint = document.getElementById('genHint');
+    const genSidebar = document.getElementById('genSidebarSection');
+    const genCombCount = document.getElementById('genCombCount');
+    const contentToolbar = document.querySelector('.content-toolbar');
+    const emptyStateEl = document.getElementById('emptyState');
+    let inGeneratorMode = false;
+
+    function populateSelect(id, arr) {
+        const sel = document.getElementById(id);
+        if (!sel || !GEN) return;
+        arr.forEach(v => {
+            const o = document.createElement('option');
+            o.value = v;
+            o.textContent = v.charAt(0).toUpperCase() + v.slice(1);
+            sel.appendChild(o);
+        });
+    }
+    if (GEN) {
+        populateSelect('genIndustry', GEN.INDUSTRIES);
+        populateSelect('genRole', GEN.ROLES);
+        populateSelect('genGoal', GEN.GOALS);
+        populateSelect('genChannel', GEN.CHANNELS);
+        populateSelect('genPersona', GEN.PERSONAS);
+        if (genCombCount) genCombCount.textContent = GEN.totalCombinations().toLocaleString();
+    }
+
+    const industryEmojis = {
+        ecommerce: '🛒', SaaS: '💻', healthcare: '🏥', finance: '💰', education: '🎓',
+        'real estate': '🏠', travel: '✈️', fitness: '💪', restaurant: '🍳', retail: '🛍️',
+        technology: '⚙️', manufacturing: '🏭', logistics: '📦', agriculture: '🌾',
+        gaming: '🎮', media: '📺', 'AI tools': '🤖', crypto: '₿', web3: '🔗'
+    };
+
+    function buildGenCard(p) {
+        const emoji = industryEmojis[p.meta.industry] || '⚡';
+        const card = document.createElement('div');
+        card.className = 'gen-card';
+        card.innerHTML = `
+          <div class="gen-card-thumb">${emoji}</div>
+          <div class="gen-card-body">
+            <div><span class="gen-role-tag">${p.meta.role}</span></div>
+            <div class="gen-card-title">${p.title}</div>
+            <div class="gen-card-preview">${p.text.replace(/\n/g, ' ').substring(0, 120)}…</div>
+            <div class="gen-card-footer">
+              <button class="card-copy-btn" id="gcb-${p.id}">📋 Copy</button>
+            </div>
+          </div>`;
+        card.querySelector('.card-copy-btn').addEventListener('click', e => {
+            e.stopPropagation();
+            const btn = e.currentTarget;
+            copyText(p.text, () => {
+                btn.textContent = '✅ Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('copied'); }, 2500);
+            });
+        });
+        card.addEventListener('click', e => { if (!e.target.closest('.card-copy-btn')) openDrawer(p); });
+        return card;
+    }
+
+    function runGenerator(append) {
+        if (!GEN) return;
+        const industry = document.getElementById('genIndustry')?.value || '';
+        const role = document.getElementById('genRole')?.value || '';
+        const goal = document.getElementById('genGoal')?.value || '';
+        const channel = document.getElementById('genChannel')?.value || '';
+        const persona = document.getElementById('genPersona')?.value || '';
+        const BATCH = 48; const results = []; const seen = new Set(); let attempts = 0;
+        while (results.length < BATCH && attempts < BATCH * 8) {
+            attempts++;
+            const seed = Math.floor(Math.random() * 9999999);
+            if (seen.has(seed)) continue; seen.add(seed);
+            const p = GEN.generatePrompt(seed);
+            const ok = (!industry || p.meta.industry === industry) &&
+                (!role || p.meta.role === role) &&
+                (!goal || p.meta.goal === goal) &&
+                (!channel || p.meta.channel === channel) &&
+                (!persona || p.meta.persona === persona);
+            if (ok) results.push(p);
+        }
+        if (!append) genGrid.innerHTML = '';
+        results.forEach(p => genGrid.appendChild(buildGenCard(p)));
+        const filters = [industry, role, goal, channel, persona].filter(Boolean);
+        if (genHint) genHint.textContent = `${genGrid.children.length} generated · ${filters.join(', ') || 'random mix'}`;
+        if (genLoadMore) genLoadMore.style.display = 'block';
+    }
+
+    if (genRunBtn) genRunBtn.addEventListener('click', () => runGenerator(false));
+    if (genMoreBtn) genMoreBtn.addEventListener('click', () => runGenerator(true));
+
+    function switchToGenerator() {
+        inGeneratorMode = true;
+        if (genPanel) genPanel.style.display = 'block';
+        if (genSidebar) genSidebar.style.display = 'block';
+        if (promptGrid) promptGrid.style.display = 'none';
+        if (contentToolbar) contentToolbar.style.display = 'none';
+        if (emptyStateEl) emptyStateEl.style.display = 'none';
+        document.querySelectorAll('#sidebar .sb-section:not(#genSidebarSection)').forEach(s => s.style.display = 'none');
+        if (genGrid && genGrid.children.length === 0) runGenerator(false);
+    }
+    function switchToBrowse() {
+        inGeneratorMode = false;
+        if (genPanel) genPanel.style.display = 'none';
+        if (genSidebar) genSidebar.style.display = 'none';
+        if (promptGrid) promptGrid.style.display = '';
+        if (contentToolbar) contentToolbar.style.display = '';
+        document.querySelectorAll('#sidebar .sb-section:not(#genSidebarSection)').forEach(s => s.style.display = '');
+    }
+
     // ── Navbar section switching ──
     document.querySelectorAll('.tnav').forEach(a => {
         a.addEventListener('click', e => {
             e.preventDefault();
             document.querySelectorAll('.tnav').forEach(x => x.classList.remove('active'));
             a.classList.add('active');
-            const sec = document.getElementById(a.dataset.section);
-            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (a.dataset.section === 'generator') {
+                switchToGenerator();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                switchToBrowse();
+                const sec = document.getElementById(a.dataset.section);
+                if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         });
     });
 
